@@ -1,0 +1,35 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تابلوی بازار</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef5f4;--card:#fff;--ink:#102a2c;--mute:#5a7375;--line:#0e7c7b;--gold:#b8860b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1b1d;--card:#132a2d;--ink:#e8f3f2;--mute:#93acae;--line:#3cc4c0;--gold:#e0b34a}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Vazirmatn,Tahoma,sans-serif}
+main{max-width:1050px;margin:auto;padding:20px}
+h1{margin:0;font-weight:800}h2{border-bottom:3px solid var(--gold);padding-bottom:4px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+article{background:var(--card);border-radius:14px;padding:16px}
+h3{margin:0;font-size:1rem;color:var(--mute)}b{display:block;font-size:1.8rem}
+small{color:var(--mute)}svg{width:100%;height:110px;direction:ltr}
+a{color:var(--line)}li{margin-bottom:8px}
+</style></head><body><main>
+<h1>تابلوی بازار</h1><small id="time"></small>
+<div id="prices"></div><h2>خبرهای دلار و طلا</h2><ul id="news"></ul>
+</main><script src="data.js"></script><script>
+const D=window.DATA||{items:[],news:[]},fa=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:n<1000?2:0});
+const el=(t,x,p)=>{const e=document.createElement(t);if(x)e.textContent=x;p.append(e);return e};
+time.textContent='آخرین به‌روزرسانی: '+new Date(D.updated).toLocaleString('fa-IR');
+for(const cat of ['بازار ایران','بازار جهانی']){
+ el('h2',cat,prices);const g=el('div','',prices);g.className='grid';
+ for(const i of D.items.filter(i=>i.cat===cat)){
+  const a=el('article','',g);el('h3',i.name,a);el('b',i.price==null?'—':fa(i.price),a);el('small',i.unit+' | منبع: '+i.source,a);
+  const h=i.history||[];
+  if(h.length<2){el('p','نمودار یک‌ساله بعد از اولین به‌روزرسانی نمایش داده می‌شود.',a);continue}
+  const v=h.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v);
+  const pts=v.map((y,k)=>`${(k/(v.length-1)*300).toFixed(1)},${(104-(y-lo)/((hi-lo)||1)*98).toFixed(1)}`).join(' ');
+  a.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 300 110" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--line)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`);
+  el('small',`یک سال: کمترین ${fa(lo)}، بیشترین ${fa(hi)}`,a);
+ }
+}
+for(const n of D.news){const li=el('li','',news),a=el('a',n.title,li);if(n.link.startsWith('https://'))a.href=n.link}
+setTimeout(()=>location.reload(),15*60*1000);
+</script></body></html>
