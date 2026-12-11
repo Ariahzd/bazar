@@ -1,35 +1,43 @@
 <!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تابلوی بازار</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef5f4;--card:#fff;--ink:#102a2c;--mute:#5a7375;--line:#0e7c7b;--gold:#b8860b}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1b1d;--card:#132a2d;--ink:#e8f3f2;--mute:#93acae;--line:#3cc4c0;--gold:#e0b34a}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Vazirmatn,Tahoma,sans-serif}
-main{max-width:1050px;margin:auto;padding:20px}
-h1{margin:0;font-weight:800}h2{border-bottom:3px solid var(--gold);padding-bottom:4px}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
-article{background:var(--card);border-radius:14px;padding:16px}
-h3{margin:0;font-size:1rem;color:var(--mute)}b{display:block;font-size:1.8rem}
-small{color:var(--mute)}svg{width:100%;height:110px;direction:ltr}
-a{color:var(--line)}li{margin-bottom:8px}
-</style></head><body><main>
-<h1>تابلوی بازار</h1><small id="time"></small>
+:root{color-scheme:light;--bg:#eef5f4;--card:#fff;--ink:#102a2c;--mute:#5a7375;--head:#0b5d5e;--gold:#c99a2e;--up:#0a8a4a;--down:#c9362f}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1b1d;--card:#132a2d;--ink:#e8f3f2;--mute:#93acae;--head:#0a3d40;--up:#3ddc84;--down:#ff6f66}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 Vazirmatn,Tahoma,sans-serif}
+header{position:sticky;top:0;background:var(--head);color:#fff;padding:10px 20px;border-bottom:4px solid var(--gold)}
+h1{margin:0;font-size:1.4rem;font-weight:800}
+main{max-width:1100px;margin:auto;padding:12px 16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+article{background:var(--card);border-radius:16px;padding:16px;border-top:4px solid var(--gold)}
+h3{margin:0;font-size:1rem;color:var(--mute)}b{display:block;font-size:2rem}
+p{margin:4px 0}small{color:var(--mute)}.up{color:var(--up)}.down{color:var(--down)}
+button{float:left;background:#16a34a;color:#fff;border:0;border-radius:10px;padding:6px 16px;font:600 1rem Vazirmatn,Tahoma,sans-serif;cursor:pointer}
+svg{width:100%;height:150px;direction:ltr}a{color:inherit}li{margin-bottom:10px}
+</style></head><body><header><h1>تابلوی بازار</h1><span id="time"></span> <button onclick="this.textContent='در حال بارگیری…';location.reload()">🔄 به‌روزرسانی</button></header><main>
 <div id="prices"></div><h2>خبرهای دلار و طلا</h2><ul id="news"></ul>
-</main><script src="data.js"></script><script>
+</main><script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script><script>
 const D=window.DATA||{items:[],news:[]},fa=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:n<1000?2:0});
-const el=(t,x,p)=>{const e=document.createElement(t);if(x)e.textContent=x;p.append(e);return e};
-time.textContent='آخرین به‌روزرسانی: '+new Date(D.updated).toLocaleString('fa-IR');
+const el=(t,x,p,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;p.append(e);return e};
+const ago=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t))/60000));return m<60?fa(m)+' دقیقه پیش':fa(Math.round(m/60))+' ساعت پیش'};
+time.textContent='آخرین به‌روزرسانی: '+ago(D.updated);
+function candles(h){
+ const w=[];for(let i=h.length;i>0;i-=7){const s=h.slice(Math.max(0,i-7),i);w.unshift([s[0][1],Math.max(...s.map(r=>r[2])),Math.min(...s.map(r=>r[3])),s.at(-1)[4]])}
+ const hi=Math.max(...w.map(c=>c[1])),lo=Math.min(...w.map(c=>c[2])),y=v=>(145-(v-lo)/((hi-lo)||1)*140).toFixed(1),step=320/w.length;
+ return '<svg viewBox="0 0 320 150" preserveAspectRatio="none">'+w.map(([o,H,L,c],k)=>{const x=(k+.5)*step,col=c>=o?'var(--up)':'var(--down)';
+ return `<line x1="${x}" x2="${x}" y1="${y(H)}" y2="${y(L)}" stroke="${col}"/><rect x="${x-step*.35}" width="${step*.7}" y="${y(Math.max(o,c))}" height="${Math.max(1,Math.abs(y(o)-y(c)))}" fill="${col}"/>`}).join('')+'</svg>'}
 for(const cat of ['بازار ایران','بازار جهانی']){
- el('h2',cat,prices);const g=el('div','',prices);g.className='grid';
+ el('h2',cat,prices);const g=el('div','',prices,'grid');
  for(const i of D.items.filter(i=>i.cat===cat)){
-  const a=el('article','',g);el('h3',i.name,a);el('b',i.price==null?'—':fa(i.price),a);el('small',i.unit+' | منبع: '+i.source,a);
-  const h=i.history||[];
-  if(h.length<2){el('p','نمودار یک‌ساله بعد از اولین به‌روزرسانی نمایش داده می‌شود.',a);continue}
-  const v=h.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v);
-  const pts=v.map((y,k)=>`${(k/(v.length-1)*300).toFixed(1)},${(104-(y-lo)/((hi-lo)||1)*98).toFixed(1)}`).join(' ');
-  a.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 300 110" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--line)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`);
-  el('small',`یک سال: کمترین ${fa(lo)}، بیشترین ${fa(hi)}`,a);
+  const a=el('article','',g);el('h3',i.name,a);el('b',fa(i.price)+' '+i.unit,a);
+  if(i.prev){const d=i.price-i.prev;
+   el('p',d?`${d>0?'▲ صعودی':'▼ نزولی'} ${fa(Math.abs(d))} (${fa(Math.abs(d/i.prev*100))}٪)`:'بدون تغییر',a,d>0?'up':d<0?'down':'');
+   el('small',`${ago(i.prev_time)}: ${fa(i.prev)}، الان: ${fa(i.price)}`,a)}
+  if(i.history?.[0]?.length===5){a.insertAdjacentHTML('beforeend',candles(i.history));el('small','نمودار شمعی یک‌ساله، هر شمع یک هفته',a)}
+  else el('p','نمودار هنوز دریافت نشده.',a);
+  for(const [n,v] of Object.entries(i.others||{}))el('p',`${n}: ${fa(v)}`,a);
+  el('p','',a).append(Object.assign(document.createElement('small'),{textContent:'منبع: '+i.source+(i.stale?' (در آخرین تلاش به‌روز نشد)':'')}));
  }
 }
-for(const n of D.news){const li=el('li','',news),a=el('a',n.title,li);if(n.link.startsWith('https://'))a.href=n.link}
-setTimeout(()=>location.reload(),15*60*1000);
+for(const n of D.news){const a=el('a',n.title,el('li','',news));if(n.link.startsWith('https://'))a.href=n.link}
+setTimeout(()=>location.reload(),10*60*1000);
 </script></body></html>
