@@ -1,0 +1,39 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تابلوی بازار</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07151a;--card:#10252c;--ink:#eef8f7;--mute:#8fa9ae;--acc:#2dd4bf;--up:#34d399;--down:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 Vazirmatn,Tahoma,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;z-index:-1;width:70vmax;height:70vmax;top:-30vmax;right:-20vmax;background:radial-gradient(circle,#0f766e66,transparent 65%);animation:float 14s ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(-30vmax,20vmax)}}@keyframes in{from{opacity:0;transform:translateY(24px)}}@keyframes draw{from{stroke-dashoffset:1}}
+header,main{max-width:900px;margin:auto;padding:12px 16px}header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+a{color:inherit;text-decoration:none}small{color:var(--mute)}.up{color:var(--up)}.down{color:var(--down)}
+button{background:#16a34a;color:#fff;border:0;border-radius:12px;padding:8px 14px;font:600 .9rem Vazirmatn,Tahoma,sans-serif}
+h1{font-size:2rem;line-height:1.5;margin:24px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.in{animation:in .5s both;animation-delay:calc(var(--n)*70ms)}
+.card,details{display:block;background:var(--card);border:1px solid #ffffff14;border-radius:18px;padding:16px;transition:transform .25s,border-color .25s}
+.card:hover,.card:active,details:hover{transform:translateY(-4px);border-color:var(--acc)}.card i{font-size:2rem;font-style:normal;display:block}
+details{margin-bottom:10px}summary{display:grid;grid-template-columns:1fr 80px auto;gap:10px;align-items:center;cursor:pointer;list-style:none}
+summary b,summary span{display:block}summary>span:last-child{text-align:left}
+svg{width:100%;direction:ltr}.spark{height:36px}.big{height:170px;margin-top:12px;animation:in .4s}
+.spark polyline{stroke-dasharray:1;animation:draw 1.2s ease-out}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><b>◆ تابلوی بازار</b><button onclick="location.reload()">🔄 به‌روزرسانی</button></header><main id="m"></main>
+<script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
+<script>
+const D=window.DATA||{items:[],news:[]},fa=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:n<1000?2:0});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const CATS=[['usd','💵','دلار و تتر',['usd','usdt']],['gold','🥇','طلا',['gold18','gold']],['silver','🥈','نقره',['silver_ir','silver']],['world','🌍','بازار جهانی',['gold','silver','brent']]];
+const ch=i=>{if(!i.prev)return'';const p=(i.price-i.prev)/i.prev*100;return p?`<span class="${p>0?'up':'down'}">${p>0?'▲':'▼'} ${fa(Math.abs(p))}٪</span>`:'<small>بدون تغییر</small>'};
+const full=i=>i.history?.[0]?.length===5;
+function spark(i){if(!full(i))return'<span></span>';const v=i.history.slice(-30).map(r=>r[4]),lo=Math.min(...v),r=Math.max(...v)-lo||1;
+return `<svg class="spark" viewBox="0 0 80 36"><polyline pathLength="1" fill="none" stroke="var(--acc)" stroke-width="2" points="${v.map((y,k)=>k*80/(v.length-1||1)+','+(33-(y-lo)/r*30)).join(' ')}"/></svg>`}
+function candles(i){if(!full(i))return'<p><small>نمودار هنوز دریافت نشده.</small></p>';const w=i.history.slice(-30).map(r=>r.slice(1));
+const hi=Math.max(...w.map(c=>c[1])),lo=Math.min(...w.map(c=>c[2])),y=v=>165-(v-lo)/(hi-lo||1)*160,st=320/w.length;
+return '<svg class="big" viewBox="0 0 320 170" preserveAspectRatio="none">'+w.map(([o,H,L,c],k)=>{const x=(k+.5)*st,f=c>=o?'var(--up)':'var(--down)';return `<path stroke="${f}" d="M${x} ${y(H)}V${y(L)}"/><rect x="${x-st*.35}" y="${y(Math.max(o,c))}" width="${st*.7}" height="${Math.max(1,Math.abs(y(o)-y(c)))}" fill="${f}"/>`}).join('')+'</svg><small>کندل روزانه، یک ماه اخیر</small>'}
+const card=(i,n)=>`<article class="card in" style="--n:${n}"><b>${esc(i.name)}</b><h2>${fa(i.price)} <small>${esc(i.unit)}</small></h2>${ch(i)||'<small>هنوز تغییری ثبت نشده</small>'}${i.prev?`<div><small>قبلی: ${fa(i.prev)}، ${Math.max(0,Math.round((Date.now()-new Date(i.prev_time))/60000)).toLocaleString('fa-IR')} دقیقه پیش</small></div>`:''}${Object.entries(i.others||{}).map(([k,v])=>`<div>${esc(k)}: ${fa(v)}</div>`).join('')}${candles(i)}<div><small>منبع: ${esc(i.source)}${i.stale?' (به‌روز نشد)':''}</small></div></article>`;
+const pick=ids=>`<div class="grid">${ids.map(id=>D.items.find(i=>i.id===id)).filter(Boolean).map(card).join('')}</div>`;
+m.innerHTML=`<small>آخرین به‌روزرسانی: ${new Date(D.updated).toLocaleString('fa-IR')}</small><h2>دلار، طلا، نقره</h2>${pick(['usd','gold18','silver_ir'])}<h2>تتر و بازار جهانی</h2>${pick(['usdt','gold','silver','brent'])}<h2>خبرها</h2>${(D.news||[]).map(n=>`<p><a href="${n.link.startsWith('https://')?esc(n.link):'#'}">• ${esc(n.title)}</a></p>`).join('')}`;
+
+</script></body></html>
